@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Movimentações — Auto+Assis</title>
+  <style>
+    :root {
+      --bg:#0a0a0a;
+      --panel:#0f0f0f;
+      --accent:#ff6a00;
+      --white:#ffffff;
+      --muted:#cccccc;
+      --success:#22c55e;
+      --danger:#ff4d4d;
+      --radius:12px;
+      --shadow:0 8px 30px rgba(0,0,0,0.6);
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--white);}
+    
+    .container{display:flex;height:100vh;}
+    aside{width:260px;background:var(--panel);padding:24px;display:flex;flex-direction:column;gap:18px;}
+    aside .logo{display:flex;align-items:center;gap:12px;font-weight:700;}
+    aside .logo .mark{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#ffa257);display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:800;}
+    aside nav{flex:1;display:flex;flex-direction:column;gap:12px;}
+    aside nav a{display:block;padding:10px 14px;border-radius:10px;color:var(--white);}
+    aside nav a.active, aside nav a:hover{background:rgba(255,106,0,0.2);}
+    aside .user{margin-top:auto;padding:12px;border-radius:10px;background:rgba(255,255,255,0.05);text-align:center;}
+    aside button{margin-top:12px;padding:10px;border:none;border-radius:10px;background:rgba(255,77,77,0.2);color:var(--danger);cursor:pointer;}
+    aside button:hover{background:rgba(255,77,77,0.3);}
+
+    main{flex:1;padding:24px;overflow-y:auto;}
+    main h1{font-size:24px;margin-bottom:4px;}
+    main p{color:var(--muted);margin-bottom:18px;}
+
+    .actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+    .actions button{padding:10px 14px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent),#ff8a3d);color:var(--white);cursor:pointer;}
+    .actions select{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:var(--panel);color:var(--white);}
+
+    .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;margin-bottom:24px;}
+    .stat-card{background:var(--panel);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow);}
+    .stat-card h3{font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+    .stat-card .value{font-size:28px;font-weight:700;}
+    .stat-card .sub{font-size:13px;color:var(--muted);}
+    .stat-card.total h3 i{transform:rotate(90deg);}
+    .stat-card.entrada .value{color:var(--success);}
+    .stat-card.saida .value{color:var(--danger);}
+
+    /* Novo estilo para a lista de movimentações */
+    .movimentacoes-list{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;}
+    .movimentacoes-list h2{font-size:18px;margin-bottom:12px;}
+
+    .empty-state{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);padding:48px;text-align:center;color:var(--muted);}
+    .empty-state i{font-size:40px;display:block;margin-bottom:12px;opacity:0.6;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside>
+      <div class="logo"><span class="mark">A+</span> Auto+Assis</div>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="estoque.html">Estoque</a>
+        <a href="movimentacao.html" class="active">Movimentações</a>
+        <a href="servicos.html">Serviços</a>
+        <a href="relatorio.html">Relatórios</a>
+      </nav>
+      <div class="user">
+        <strong>Pedro</strong><br>Gerente
+      </div>
+      <button onclick="window.location.href='login.html'">Sair</button>
+    </aside>
+    <main>
+      <div class="actions">
+        <h1>Movimentações de Estoque</h1>
+        <button onclick="window.location.href='novamovimentacao.html'">+ Nova Movimentação</button>
+      </div>
+      <p>Visualize o histórico de entradas e saídas de peças</p>
+      <div class="stats">
+        <div class="stat-card total">
+          <h3>↔ Total</h3>
+          <div class="value">0</div>
+        </div>
+        <div class="stat-card entrada">
+          <h3>⬆ Entradas</h3>
+          <div class="value">0</div>
+          <div class="sub">0 unidades</div>
+        </div>
+        <div class="stat-card saida">
+          <h3>⬇ Saídas</h3>
+          <div class="value">0</div>
+          <div class="sub">0 unidades</div>
+        </div>
+        <div class="stat-card filtro">
+          <h3>Filtro Rápido</h3>
+          <select id="filtroTipo">
+            <option value="todos">Todas</option>
+            <option value="entrada">Entradas</option>
+            <option value="saida">Saídas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="movimentacoes-list">
+         <h2>Histórico Recente</h2>
+         <div id="movimentacoes-list">
+            <div class="empty-state">
+                <i>📦</i>
+                Carregando movimentações...
+            </div>
+         </div>
+      </div>
+    </main>
+  </div>
+  
+  <script src="scripts.js"></script>
+  <script>
+    // Redireciona para a tela de login ao clicar em "Sair"
+    document.querySelector('aside button').addEventListener("click", () => {
+      window.location.href = "login.html";
+    });
+
+    // NOVO: Adiciona listener para o filtro de tipo
+    document.getElementById("filtroTipo").addEventListener("change", (e) => {
+      const tipo = e.target.value;
+      if (typeof window.renderizarMovimentacoesFiltradas === 'function') {
+        window.renderizarMovimentacoesFiltradas(tipo);
+      }
+    });
+
+    // O scripts.js chama automaticamente as funções renderizarMovimentacoesStats() e renderizarMovimentacoesFiltradas() no load da página
+  </script>
+</body>
+</html>

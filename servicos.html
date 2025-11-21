@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Serviços — Auto+Assis</title>
+    <style>
+        :root {
+            --bg:#0a0a0a;
+            --panel:#0f0f0f;
+            --accent:#ff6a00;
+            --white:#ffffff;
+            --muted:#cccccc;
+            --success:#22c55e; /* Concluído / Aprovado */
+            --danger:#ff4d4d; /* Rejeitado */
+            --info:#3b82f6; /* Aguardando */
+            --warning:#f59e0b; /* Em Andamento */
+            --pending:#ff6a00; /* Novo: Pendente */
+            --analysis:#1e88e5; /* Novo: Em Análise */
+            --radius:12px;
+            --shadow:0 8px 30px rgba(0,0,0,0.6);
+            font-family: Inter, system-ui, sans-serif;
+        }
+
+        /* Estilos base (Sidebar e Layout) */
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{background:var(--bg);color:var(--white);}
+
+        .container{display:flex;height:100vh;}
+        aside{width:260px;background:var(--panel);padding:24px;display:flex;flex-direction:column;gap:18px;}
+        aside .logo{display:flex;align-items:center;gap:12px;font-weight:700;}
+        aside .logo .mark{width:40px;height:40px;border-radius:10px;background:linear-gradient(45deg,var(--accent),#ff9900);display:flex;align-items:center;justify-content:center;font-size:1.5em;color:var(--bg);}
+        aside .nav{display:flex;flex-direction:column;gap:8px;}
+        aside .nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:8px;transition:background 0.2s;}
+        aside .nav a.active{background:rgba(255,106,0,0.1);color:var(--accent);font-weight:600;}
+        aside .nav a:hover{background:rgba(255,255,255,0.05);}
+        aside .user{margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);font-size:0.9em;}
+        aside button{margin-top:10px;padding:10px 15px;background:var(--muted);border:none;border-radius:8px;cursor:pointer;font-weight:bold;transition:opacity 0.2s;}
+        aside button:hover{opacity:0.9;}
+
+        main{flex-grow:1;padding:30px;overflow-y:auto;}
+        
+        .header-actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+        .header-actions h1{color:var(--accent);margin-bottom:5px;}
+        .header-actions p{color:var(--muted);}
+        .add-button{background:var(--accent);color:var(--white);text-decoration:none;padding:10px 15px;border-radius:8px;font-weight:bold;transition:opacity 0.2s;}
+        .add-button:hover{opacity:0.9;}
+        
+        /* Estilos para Ordens de Serviço (existente) */
+        .os-list{display:flex;flex-direction:column;gap:10px;}
+        .os-item{background:var(--panel);border-radius:var(--radius);padding:15px 20px;display:flex;justify-content:space-between;align-items:center;border-left:5px solid var(--accent);}
+        .os-info h3{margin:0 0 5px 0;font-size:1.1em;color:var(--accent);}
+        .os-info p{margin:0;font-size:0.9em;color:var(--muted);}
+        .os-status{font-weight:bold;padding:5px 10px;border-radius:4px;font-size:0.8em;color:var(--white);}
+        .os-status.status-Aguardando{background-color:var(--info);}
+        .os-status.status-Em-Andamento{background-color:var(--warning);}
+        .os-status.status-Concluído{background-color:var(--success);}
+
+        /* NOVO: Estilos para Solicitações */
+        .solicitacoes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .soli-item {
+            background: var(--panel);
+            border-radius: var(--radius);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid transparent;
+        }
+        
+        /* Cores de borda para status de Solicitação */
+        .soli-item[data-status="Pendente"] { border-left-color: var(--pending); }
+        .soli-item[data-status="Em Análise"] { border-left-color: var(--analysis); }
+        .soli-item[data-status="Aprovado"] { border-left-color: var(--success); }
+        .soli-item[data-status="Rejeitado"] { border-left-color: var(--danger); }
+        
+        .soli-info h3 { margin-top: 0; margin-bottom: 5px; color: var(--accent); font-size: 1.1em; }
+        .soli-info p { margin: 0; font-size: 0.9em; color: var(--muted); }
+        .soli-info .problema { margin-top: 5px; color: var(--white); }
+
+        .soli-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-shrink: 0;
+            flex-wrap: wrap; /* Para garantir responsividade */
+            justify-content: flex-end;
+        }
+
+        .soli-status {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            color: var(--white);
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        /* Cores para o status da Solicitação */
+        .soli-status.status-pending { background-color: var(--pending); color: var(--bg); }
+        .soli-status.status-analysis { background-color: var(--analysis); }
+        .soli-status.status-success { background-color: var(--success); }
+        .soli-status.status-danger { background-color: var(--danger); }
+        
+        .actions-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.2s;
+            font-size: 0.85em;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .action-btn.success-btn { background-color: var(--success); color: var(--bg); }
+        .action-btn.danger-btn { background-color: var(--danger); color: var(--white); }
+        .action-btn.primary-btn { background-color: var(--accent); color: var(--white); }
+        .action-btn.default-btn { background-color: var(--muted); color: var(--bg); cursor: default; }
+        .action-btn:hover:not([disabled]) { opacity: 0.8; }
+        
+        /* Botão para mudar para "Em Análise" */
+        .action-btn[data-action="Em Análise"] { background-color: var(--analysis); color: var(--white); }
+        
+        /* Responsividade */
+        @media (max-width: 900px) {
+            .soli-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .soli-actions { width: 100%; justify-content: space-between; gap: 10px; }
+            .actions-group { flex-wrap: wrap; }
+            aside { width: 100%; height: auto; padding: 15px; }
+            main { padding: 20px; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <aside>
+            <div class="logo"><span class="mark">A+</span> Auto+Assis</div>
+            <nav class="nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="estoque.html">Estoque</a>
+                <a href="movimentacao.html">Movimentações</a>
+                <a href="servicos.html" class="active">Serviços</a>
+                <a href="#">Solicitações</a>
+                <a href="relatorio.html">Relatórios</a>
+            </nav>
+            <div class="user">
+                <strong>Pedro</strong><br>Gerente
+            </div>
+            <button onclick="window.location.href='login.html'">Sair</button>
+        </aside>
+
+        <main>
+            <div class="header-actions">
+                <div>
+                    <h1>Ordens de Serviço</h1>
+                    <p>Lista de todas as OS registradas.</p>
+                </div>
+                <div style="display:flex; gap: 10px;">
+                    <button id="limparConcluidosBtn" style="background: var(--muted); color: var(--bg); border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: opacity 0.2s;">Limpar Concluídos</button>
+                    <a href="novaos.html" class="add-button">Criar Nova OS</a>
+                </div>
+            </div>
+
+            <div class="os-list" id="osListContainer">
+                <p style="text-align:center; color:var(--muted); padding:20px;">Carregando Ordens de Serviço...</p>
+            </div>
+
+            <div class="header-actions" style="margin-top: 40px; margin-bottom: 20px;">
+                <div>
+                    <h1>Solicitações de Serviço</h1>
+                    <p>Gerencie pedidos de serviço de clientes.</p>
+                </div>
+            </div>
+
+            <div class="solicitacoes-list" id="solicitacoesListContainer">
+                <p style="text-align:center; color:var(--muted); padding:20px;">Carregando Solicitações...</p>
+            </div>
+            
+        </main>
+
+    </div>
+
+    <script src="scripts.js"></script>
+
+    <script>
+        // Funções de Acesso ao DB foram expostas globalmente no scripts.js,
+        // então podemos chamá-las diretamente.
+
+        // Esta função garante que as listas de OS e Solicitações são preenchidas.
+        function carregarServicosEAtualizarUI() {
+            // Verifica se as funções essenciais foram carregadas
+            if (typeof window.atualizarOrdens === 'function' && typeof window.atualizarSolicitacoesGerente === 'function') {
+                window.atualizarOrdens();
+                window.atualizarSolicitacoesGerente();
+            } else {
+                console.warn('As funções de UI não estão carregadas. Tentando novamente...');
+                // Tenta novamente após um pequeno atraso, caso o scripts.js ainda esteja a processar
+                setTimeout(carregarServicosEAtualizarUI, 100); 
+            }
+        }
+
+        // Chama a função para iniciar o carregamento dos dados na tela
+        window.onload = carregarServicosEAtualizarUI; 
+
+        // Adiciona a funcionalidade de "Sair" (já existente)
+        document.querySelector('aside button').addEventListener("click", () => {
+            window.location.href = "login.html";
+        });
+        
+        // NOVO: Adicionando o listener para o botão de limpeza
+        document.getElementById("limparConcluidosBtn").addEventListener("click", () => {
+            if (typeof window.limparOrdensConcluidas === 'function') {
+                window.limparOrdensConcluidas();
+            } else {
+                alert('Erro: Função de limpeza não carregada.');
+            }
+        });
+    </script>
+</body>
+</html>

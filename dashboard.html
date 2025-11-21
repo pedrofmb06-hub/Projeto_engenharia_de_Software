@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard — Auto+Assis</title>
+  <style>
+    :root{
+      --bg:#0a0a0a;
+      --panel:#0f0f0f;
+      --accent:#ff6a00;
+      --white:#ffffff;
+      --muted:#cccccc;
+      --success:#22c55e;
+      --danger:#ff4d4d;
+      --radius:12px;
+      --shadow:0 8px 30px rgba(0,0,0,0.6);
+      font-family:Inter,system-ui,sans-serif;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--white);font-family:Inter,sans-serif;}
+    a{color:var(--accent);text-decoration:none;}
+    a:hover{text-decoration:underline;}
+    
+    .container{display:flex;height:100vh;}
+    aside{width:260px;background:var(--panel);padding:24px;display:flex;flex-direction:column;gap:18px;}
+    aside .logo{display:flex;align-items:center;gap:12px;font-weight:700;}
+    aside .logo .mark{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#ffa257);display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:800;}
+    aside nav{flex:1;display:flex;flex-direction:column;gap:12px;}
+    aside nav a{display:block;padding:10px 14px;border-radius:10px;color:var(--white);}
+    aside nav a.active, aside nav a:hover{background:rgba(255,106,0,0.2);}
+    aside .user{margin-top:auto;padding:12px;border-radius:10px;background:rgba(255,255,255,0.05);text-align:center;}
+    aside button{margin-top:12px;padding:10px;border:none;border-radius:10px;background:rgba(255,77,77,0.2);color:var(--danger);cursor:pointer;transition:background 0.2s;}
+    aside button:hover{background:rgba(255,77,77,0.4);}
+
+    main{flex:1;padding:24px;overflow-y:auto;}
+    main h1{font-size:24px;margin-bottom:4px;}
+    main p{color:var(--muted);margin-bottom:24px;}
+
+    /* Cards principais */
+    .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-bottom:24px;}
+    .summary .card{background:var(--panel);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;}
+    .summary h3{font-size:16px;margin-bottom:8px;}
+    .summary .value{font-size:28px;font-weight:700;margin-bottom:4px;}
+    .green{color:var(--success);}
+    .red{color:var(--danger);}
+
+    /* Alertas */
+    .alertas{background:var(--panel);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:24px;}
+    .alertas h2{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+    .alerta-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+    .alerta-item:last-child{border-bottom:none;}
+    .alerta-item span{font-size:13px;color:var(--muted);}
+
+    /* Seções inferiores */
+    .bottom{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+    .panel{background:var(--panel);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow);}
+    .panel h2{font-size:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;}
+    .panel p{color:var(--muted);text-align:center;padding:20px 0;}
+
+    /* Barras de categoria */
+    .categoria{margin-bottom:12px;}
+    .categoria h4{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px;}
+    .barra{height:6px;background:rgba(255,255,255,0.1);border-radius:6px;overflow:hidden;}
+    .barra-inner{height:100%;background:var(--accent);width:0%;transition:width 0.6s ease;}
+    
+    /* Responsividade para o layout de duas colunas */
+    @media (max-width: 900px) {
+      .bottom {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 500px) {
+      .summary {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside>
+      <div class="logo"><span class="mark">A+</span> Auto+Assis</div>
+      <nav>
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="estoque.html">Estoque</a>
+        <a href="movimentacao.html">Movimentações</a>
+        <a href="servicos.html">Serviços</a>
+        <a href="relatorio.html">Relatórios</a>
+      </nav>
+      <div class="user">
+        <strong>Pedro</strong><br>Gerente
+      </div>
+      <button id="sairBtn">Sair</button>
+    </aside>
+
+    <main>
+      <h1>Bem-vindo, Pedro!</h1>
+      <p>Gerente - Visão geral do estoque da oficina</p>
+
+      <div class="summary">
+        <div class="card">
+          <h3>Total de Peças</h3>
+          <div class="value">0</div>
+          <div class="sub">0 em alerta</div>
+        </div>
+        <div class="card">
+          <h3>Valor do Estoque</h3>
+          <div class="value green">R$ 0.00</div>
+        </div>
+        <div class="card">
+          <h3>Movimentações Hoje</h3>
+          <div class="value">0</div>
+          <div class="sub">0 entradas, 0 saídas</div>
+        </div>
+        <div class="card">
+          <h3>Serviços Ativos</h3>
+          <div class="value">0</div>
+        </div>
+      </div>
+
+      <div class="alertas" style="display: none;">
+        <h2>⚠️ Alertas de Estoque Baixo</h2>
+        <div>
+        </div>
+      </div>
+
+      <div class="bottom">
+        <div class="panel">
+          <h2>Movimentações Recentes <span>🕒</span></h2>
+          <p>Nenhuma movimentação registrada</p>
+        </div>
+
+        <div class="panel">
+          <h2>Categorias de Estoque</h2>
+          </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="scripts.js"></script>
+  <script>
+    // Redireciona para a tela de login ao clicar em "Sair"
+    document.getElementById("sairBtn").addEventListener("click", () => {
+      window.location.href = "login.html";
+    });
+    // O scripts.js chama automaticamente a função atualizarDashboardEstoque()
+  </script>
+</body>
+</html>

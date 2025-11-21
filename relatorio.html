@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Relatórios — Auto+Assis</title>
+  <style>
+    :root{
+      --bg:#0a0a0a;
+      --panel:#0f0f0f;
+      --accent:#ff6a00;
+      --white:#ffffff;
+      --muted:#cccccc;
+      --success:#22c55e;
+      --danger:#ff4d4d;
+      --radius:12px;
+      --shadow:0 8px 30px rgba(0,0,0,0.6);
+      font-family:Inter,system-ui,sans-serif;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--white);font-family:Inter,sans-serif;}
+    a{color:var(--accent);text-decoration:none;}
+    a:hover{text-decoration:underline;}
+    
+    .container{display:flex;height:100vh;}
+    aside{width:260px;background:var(--panel);padding:24px;display:flex;flex-direction:column;gap:18px;}
+    aside .logo{display:flex;align-items:center;gap:12px;font-weight:700;}
+    aside .logo .mark{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#ffa257);display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:800;}
+    aside nav{flex:1;display:flex;flex-direction:column;gap:12px;}
+    aside nav a{display:block;padding:10px 14px;border-radius:10px;color:var(--white);}
+    aside nav a.active, aside nav a:hover{background:rgba(255,106,0,0.2);}
+    aside .user{margin-top:auto;padding:12px;border-radius:10px;background:rgba(255,255,255,0.05);text-align:center;}
+    aside button{margin-top:12px;padding:10px;border:none;border-radius:10px;background:rgba(255,77,77,0.2);color:var(--danger);cursor:pointer;transition:background 0.2s;}
+    aside button:hover{background:rgba(255,77,77,0.4);}
+
+    main{flex:1;padding:24px;overflow-y:auto;}
+    main h1{font-size:24px;margin-bottom:4px;}
+    main p{color:var(--muted);margin-bottom:18px;}
+
+    /* Cards resumo */
+    .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-bottom:24px;}
+    .summary .card{background:var(--panel);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow);}
+    .summary h3{font-size:16px;margin-bottom:8px;}
+    .summary .value{font-size:32px;font-weight:700;margin-bottom:4px;}
+    .summary .sub{font-size:13px;color:var(--muted);}
+    .green{color:var(--success);}
+    .red{color:var(--danger);}
+
+    /* Filtro de data */
+    .filter{background:var(--panel);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:24px;}
+    .filter label{display:block;margin-bottom:8px;font-weight:600;}
+    .filter input{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:var(--white);}
+    .filter button{margin-left:12px;padding:10px 14px;border:none;border-radius:10px;background:linear-gradient(90deg,var(--accent),#ff8a3d);color:var(--white);cursor:pointer;}
+    .filter button:hover{opacity:0.85;}
+
+    /* Movimentações */
+    .movimentacoes{background:var(--panel);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow);}
+    .movimentacoes h2{font-size:18px;margin-bottom:16px;}
+    .day{background:rgba(255,255,255,0.03);padding:12px;border-radius:10px;margin-bottom:10px;}
+    .day h4{display:flex;justify-content:space-between;margin-bottom:8px;}
+    .bar{height:6px;background:rgba(255,255,255,0.1);border-radius:6px;overflow:hidden;}
+    .bar-inner{height:100%;background:var(--accent);width:0;}
+    .day p{font-size:13px;color:var(--muted);margin-bottom:4px;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside>
+      <div class="logo"><span class="mark">A+</span> Auto+Assis</div>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="estoque.html">Estoque</a>
+        <a href="movimentacao.html">Movimentações</a>
+        <a href="servicos.html">Serviços</a>
+        <a href="relatorio.html" class="active">Relatórios</a>
+      </nav>
+      <div class="user">
+        <strong>Pedro</strong><br>Gerente
+      </div>
+      <button id="sairBtn">Sair</button>
+    </aside>
+
+    <main>
+      <h1>Relatórios</h1>
+      <p>Análise de movimentações e estatísticas</p>
+
+      <div class="summary">
+        <div class="card">
+          <h3>Entradas do Dia</h3>
+          <div class="value green" id="entradasDia">0</div>
+          <div class="sub" id="entradasDiaSub">0 unidades</div>
+        </div>
+        <div class="card">
+          <h3>Saídas do Dia</h3>
+          <div class="value red" id="saidasDia">0</div>
+          <div class="sub" id="saidasDiaSub">0 unidades</div>
+        </div>
+        <div class="card">
+          <h3>Total</h3>
+          <div class="value" id="totalMov">0</div>
+          <div class="sub">movimentações</div>
+        </div>
+      </div>
+
+      <div class="filter">
+        <label for="data">Selecionar Data do Relatório</label>
+        <input type="date" id="data">
+        <button id="downloadBtn">📄 Baixar Relatório</button>
+      </div>
+
+      <div class="movimentacoes" id="movimentacoesChart">
+        <h2>Movimentações dos Últimos 7 Dias</h2>
+
+        <p style="color:var(--muted); text-align:center; padding:20px;">Dados de movimentação para os últimos 7 dias serão carregados aqui.</p>
+        
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.getElementById("sairBtn").addEventListener("click", () => {
+      window.location.href = "login.html";
+    });
+    
+    // Define a data atual como valor padrão para o input date
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('data').value = today;
+    
+    // Simulação do botão de download
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+        alert('Simulação: Relatório será gerado para a data: ' + document.getElementById('data').value);
+    });
+  </script>
+</body>
+</html>
